@@ -67,11 +67,13 @@ void CommandHandler::initializeRepository()
 {
     fs::path repositoryPath = fs::current_path() / ".codevault";
 
-    if(fs::exists(repositoryPath))
+    if(fs::is_directory(repositoryPath))
     {
     cout << "Repository already exists!" << endl;
     return;
     }
 
     cout << "Repository path: " << repositoryPath << endl;
+
+    fs::create_directory(repositoryPath);
 }
