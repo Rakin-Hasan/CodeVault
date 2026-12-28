@@ -66,6 +66,8 @@ void CommandHandler::showStatus()
 void CommandHandler::initializeRepository()
 {
     fs::path repositoryPath = fs::current_path() / ".codevault";
+    fs::path objectsPath = repositoryPath / "objects";
+    fs::path refsPath = repositoryPath / "refs";
 
     if(fs::is_directory(repositoryPath))
     {
@@ -76,4 +78,6 @@ void CommandHandler::initializeRepository()
     cout << "Repository path: " << repositoryPath << endl;
 
     fs::create_directory(repositoryPath);
+    fs::create_directory(objectsPath);
+    fs::create_directory(refsPath);
 }
