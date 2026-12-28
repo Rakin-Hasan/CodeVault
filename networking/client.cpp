@@ -1,31 +1,16 @@
-#include <arpa/inet.h>
-#include <sys/socket.h>
-#include <unistd.h>
-#include <cstdio>
+#include "net.hpp"
 #include <iostream>
 
+using namespace std;
+
 int main() {
-    int connection = socket(AF_INET, SOCK_STREAM, 0);
-    if (connection == -1) {
-        std::perror("socket");
+    try {
+        auto server = connectTo("127.0.0.1", 8080);
+
+        cout << "Connected to server\n";
+
+    } catch (const exception& e) {
+        cerr << e.what() << '\n';
         return 1;
     }
-
-    // Describe the server we want to reach.
-    sockaddr_in server{};
-    server.sin_family = AF_INET;
-    server.sin_port = htons(43114);
-    server.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-
-    if (connect(connection, reinterpret_cast<sockaddr*>(&server),
-                sizeof(server)) == -1) {
-        std::perror("connect");
-        close(connection);
-        return 1;
-    }
-
-    std::cout << "Connected to the CodeVault server!" << std::endl;
-
-    close(connection);
-    return 0;
 }
