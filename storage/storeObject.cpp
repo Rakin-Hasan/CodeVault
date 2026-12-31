@@ -3,18 +3,40 @@
 
 #include <fstream>
 #include <filesystem>
+#include <iterator>
 
 bool storeObject(const std::string& data)
 {
     std::string objectId = generateHash(data);
 
-    std::filesystem::create_directories(".codevault/objects");
+    std::error_code error;
+
+    std::filesystem::create_directories
+    (
+        ".codevault/objects",
+        error
+    );
+
+    if(error)
+    {
+        return false;
+    }
+
     std::filesystem::path objectPath =
         ".codevault/objects/" + objectId;
 
-    if(std::filesystem::exists(objectPath))
+    std::error_code existsError;
+
+    bool objectExists = std::filesystem::exists(objectPath, existsError);
+
+    if(existsError)
     {
-        std::ifstream existingFile(objectPath);
+        return false;
+    }
+
+    if(objectExists)
+    {
+        std::ifstream existingFile(objectPath, std::ios::binary);
 
     if(!existingFile)
     {
@@ -27,10 +49,15 @@ bool storeObject(const std::string& data)
         std::istreambuf_iterator<char>()
     );
 
-        return existingData == data;
+    if(existingFile.bad())
+    {
+        return false;
     }
 
-    std::ofstream objectFile(objectPath);
+    return existingData == data;
+    }
+
+    std::ofstream objectFile(objectPath, std::ios::binary);
 
     if(!objectFile)
     {
@@ -38,6 +65,14 @@ bool storeObject(const std::string& data)
     }
 
     objectFile << data;
+    objectFile.flush();
 
-    return objectFile.good();
+    if(!objectFile.good())
+    {
+        return false;
+    }
+
+    objectFile.close();
+
+    return !objectFile.fail();
 }
