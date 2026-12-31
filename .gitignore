@@ -1,2 +1,4 @@
 CodeVault.exe
 .codevault/
+*.o
+*_test.exe
