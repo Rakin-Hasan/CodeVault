@@ -76,3 +76,48 @@ bool storeObject(const std::string& data)
 
     return !objectFile.fail();
 }
+
+bool retrieveObject(const std::string& objectId, std::string& data)
+{
+    if(objectId.length() != 64)
+    {
+        return false;
+    }
+
+    for(char character : objectId)
+    {
+        if(!((character >= '0' && character <= '9') || (character >= 'a' && character <= 'f')))
+        {
+            return false;
+        }
+    }
+
+    std::filesystem::path objectPath = ".codevault/objects/" + objectId;
+
+    std::ifstream objectFile(objectPath, std::ios::binary);
+
+    if(!objectFile)
+    {
+        return false;
+    }
+
+    std::string retrievedData
+    (
+        (std::istreambuf_iterator<char>(objectFile)),
+        std::istreambuf_iterator<char>()
+    );
+
+    if(objectFile.bad())
+    {
+        return false;
+    }
+
+    if(generateHash(retrievedData) != objectId)
+    {
+        return false;
+    }
+
+    data = retrievedData;
+
+    return true;
+}
